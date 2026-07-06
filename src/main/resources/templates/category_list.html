@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>分类管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f5f7fa; }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { font-size: 20px; font-weight: bold; }
+        .navbar .logo span { color: #3498db; }
+        .navbar .user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+        .navbar .user-info .username { color: #3498db; }
+        .navbar .user-info .logout-btn {
+            color: white; background: #e74c3c; padding: 5px 15px;
+            border-radius: 5px; text-decoration: none; font-size: 13px;
+        }
+        .navbar .user-info .logout-btn:hover { background: #c0392b; }
+
+        .container { max-width: 1000px; margin: 20px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h2 { color: #2c3e50; margin-bottom: 20px; border-bottom: 3px solid #8e44ad; padding-bottom: 12px; }
+
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-add { display: inline-block; padding: 10px 20px; background: #27ae60; color: white; border-radius: 6px; text-decoration: none; font-size: 14px; }
+        .btn-add:hover { background: #219a52; }
+        .btn-back { display: inline-block; padding: 10px 20px; background: #3498db; color: white; border-radius: 6px; text-decoration: none; font-size: 14px; }
+        .btn-back:hover { background: #2980b9; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #8e44ad; color: white; padding: 12px 15px; text-align: left; }
+        td { padding: 10px 15px; border-bottom: 1px solid #ecf0f1; vertical-align: middle; }
+        tr:hover { background: #f8f9fa; }
+
+        .btn-edit { color: #f39c12; margin-right: 10px; text-decoration: none; }
+        .btn-edit:hover { text-decoration: underline; }
+        .btn-delete { color: #e74c3c; text-decoration: none; }
+        .btn-delete:hover { text-decoration: underline; }
+
+        .msg-success { color: #27ae60; background: #e8f8f0; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; }
+        .msg-error { color: #e74c3c; background: #fde8e8; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; }
+        .empty-msg { text-align: center; color: #999; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">🛒 <span>智慧</span>商品管理</div>
+    <div class="user-info">
+        <span>👤 欢迎，<span class="username" sec:authentication="name"></span></span>
+        <span sec:authorize="hasRole('admin')" style="color:#f1c40f;font-size:13px;">⭐ 管理员</span>
+        <a href=" " class="logout-btn">退出登录</a >
+    </div>
+</div>
+
+<div class="container">
+    <h2>📂 分类管理</h2>
+
+    <div class="msg-success" th:if="${success}" th:text="${success}"></div>
+    <div class="msg-error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="header-actions" sec:authorize="hasRole('admin')">
+        <a th:href="@{/category/add}" class="btn-add">➕ 添加分类</a >
+        <a th:href="@{/product/list}" class="btn-back">← 返回商品管理</a >
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>分类名称</th>
+            <th>描述</th>
+            <th sec:authorize="hasRole('admin')">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${categories}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.name}"></td>
+            <td th:text="${c.descp}"></td>
+            <td sec:authorize="hasRole('admin')">
+                <a th:href="@{/category/edit/{id}(id=${c.id})}" class="btn-edit">✏️编辑</a >
+                <a th:href="@{/category/delete/{id}(id=${c.id})}" class="btn-delete"
+                   onclick="return confirm('确定要删除分类【' + '${c.name}' + '】吗？')">🗑️删除</a >
+            </td>
+        </tr>
+        <tr th:if="${categories == null or categories.empty}">
+            <td colspan="4" class="empty-msg">😅 暂无分类数据</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>编辑商品</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f5f7fa; padding: 30px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h2 { color: #2c3e50; border-bottom: 3px solid #f39c12; padding-bottom: 12px; margin-bottom: 25px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: #f39c12;
+        }
+        .btn { padding: 10px 30px; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
+        .btn-submit { background: #f39c12; color: white; }
+        .btn-submit:hover { background: #e67e22; }
+        .btn-back { background: #95a5a6; color: white; text-decoration: none; padding: 10px 30px; border-radius: 6px; display: inline-block; }
+        .btn-back:hover { background: #7f8c8d; }
+        .required { color: #e74c3c; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>✏️ 编辑商品</h2>
+
+    <form th:action="@{/product/edit}" method="post">
+        <input type="hidden" name="id" th:value="${product.id}">
+
+        <div class="form-group">
+            <label>商品名称 <span class="required">*</span></label>
+            <input type="text" name="name" th:value="${product.name}" required>
+        </div>
+
+        <div class="form-group">
+            <label>价格 <span class="required">*</span></label>
+            <input type="number" name="price" step="0.01" th:value="${product.price}" required>
+        </div>
+
+        <div class="form-group">
+            <label>商品描述</label>
+            <textarea name="descp" rows="3" th:text="${product.descp}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>分类 <span class="required">*</span></label>
+            <select name="catId" required>
+                <option value="">请选择分类</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${product.catId == c.id}">
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-submit">💾 保存修改</button>
+        <a th:href="@{/product/list}" class="btn-back">返回列表</a >
+    </form>
+</div>
+</body>
+</html>
